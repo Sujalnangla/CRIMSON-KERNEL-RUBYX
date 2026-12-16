@@ -28,6 +28,7 @@
 	/* TOP Smart PA */
 	aw882xx_smartpa_0: aw882xx@34 {
 		compatible = "awinic,aw882xx_smartpa";
+		#sound-dai-cells = <0>;
 		reg = <0x34>;
 		irq-gpio = <&pio 121 0x0>;
 		spk-sw-gpio = <&pio 111 0>;
@@ -41,6 +42,7 @@
 	/* BOT Smart PA */
 	aw882xx_smartpa_1: aw882xx@35 {
 		compatible = "awinic,aw882xx_smartpa";
+		#sound-dai-cells = <0>;
 		reg = <0x35>;
 		irq-gpio = <&pio 102 0x0>;
 		sound-channel = <1>; /*0:pri_l 1:pri_r 2:sec_l 3:sec_r*/

@@ -35,7 +35,7 @@ config MTK_CMDQ_MBOX_EXT
 	  and aee db. Enable performance tools which add instruction
 	  inside packet and profiling. Also enable secure path with
 	  new sec controller which decuple with v3 driver.
- 
+
 config MTK_CMDQ_TEST
 	bool "MediaTek CMDQ test driver"
 	depends on MTK_CMDQ_MBOX_EXT
