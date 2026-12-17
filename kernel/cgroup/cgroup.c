@@ -6369,6 +6369,15 @@ static int __init cgroup_disable(char *str)
 		if (!*token)
 			continue;
 
+		/*
+		 * The Ruby boot chain passes cgroup_disable=memory, which
+		 * overrides CONFIG_MEMCG=y. Android needs the controller.
+		 */
+		if (IS_ENABLED(CONFIG_MEMCG) && !strcmp(token, "memory")) {
+			pr_info("Ignoring cgroup_disable=memory\n");
+			continue;
+		}
+
 		for_each_subsys(ss, i) {
 			if (strcmp(token, ss->name) &&
 			    strcmp(token, ss->legacy_name))
