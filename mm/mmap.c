@@ -3099,11 +3099,16 @@ void exit_mmap(struct mm_struct *mm)
 		 * reliably test it.
 		 */
 		(void)__oom_reap_task_mm(mm);
-
-		set_bit(MMF_OOM_SKIP, &mm->flags);
-		mmap_write_lock(mm);
-		mmap_write_unlock(mm);
 	}
+
+	/*
+	 * process_mrelease() can reap any dying mm, not only an OOM victim.
+	 * It tests MMF_OOM_SKIP under mmap_sem, so set the bit and cycle the
+	 * lock before any VMA or page table is torn down.
+	 */
+	set_bit(MMF_OOM_SKIP, &mm->flags);
+	mmap_write_lock(mm);
+	mmap_write_unlock(mm);
 
 	if (mm->locked_vm) {
 		vma = mm->mmap;

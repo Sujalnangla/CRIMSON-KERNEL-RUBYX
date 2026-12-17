@@ -42,6 +42,9 @@
 #include <linux/init.h>
 #include <linux/mmu_notifier.h>
 #include <linux/cred.h>
+#include <linux/file.h>
+#include <linux/pid.h>
+#include <linux/syscalls.h>
 
 #ifdef CONFIG_MTK_ION
 #include "mtk/ion_drv.h"
@@ -1179,4 +1182,71 @@ void pagefault_out_of_memory(void)
 
 	if (__ratelimit(&pfoom_rs))
 		pr_warn("Huh VM_FAULT_OOM leaked out to the #PF handler. Retrying PF\n");
+}
+
+SYSCALL_DEFINE2(process_mrelease, int, pidfd, unsigned int, flags)
+{
+#ifdef CONFIG_MMU
+	struct mm_struct *mm;
+	struct task_struct *task = NULL;
+	struct task_struct *p;
+	bool reap = false;
+	long ret = 0;
+	struct fd f;
+
+	if (flags)
+		return -EINVAL;
+
+	f = fdget(pidfd);
+	if (!f.file)
+		return -EBADF;
+	if (f.file->f_op != &pidfd_fops) {
+		fdput(f);
+		return -EBADF;
+	}
+	task = get_pid_task(f.file->private_data, PIDTYPE_TGID);
+	fdput(f);
+	if (!task)
+		return -ESRCH;
+
+	/*
+	 * Make sure to choose a thread which still has a reference to mm
+	 * during the group exit
+	 */
+	p = find_lock_task_mm(task);
+	if (!p) {
+		ret = -ESRCH;
+		goto put_task;
+	}
+
+	mm = p->mm;
+	mmgrab(mm);
+
+	if (task_will_free_mem(p))
+		reap = true;
+	else if (!test_bit(MMF_OOM_SKIP, &mm->flags))
+		/* Error only if the work has not been done already */
+		ret = -EINVAL;
+	task_unlock(p);
+
+	if (!reap)
+		goto drop_mm;
+
+	if (mmap_read_lock_killable(mm)) {
+		ret = -EINTR;
+		goto drop_mm;
+	}
+	/* exit_mmap() sets MMF_OOM_SKIP before tearing the mm down */
+	if (!test_bit(MMF_OOM_SKIP, &mm->flags) && !__oom_reap_task_mm(mm))
+		ret = -EAGAIN;
+	mmap_read_unlock(mm);
+
+drop_mm:
+	mmdrop(mm);
+put_task:
+	put_task_struct(task);
+	return ret;
+#else
+	return -ENOSYS;
+#endif /* CONFIG_MMU */
 }
