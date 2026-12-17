@@ -153,17 +153,27 @@ jobs:
             tail -n 100 build.log
           fi
 
-      - name: Upload kernel image and build diagnostics
-        if: always()
+      - name: Package AnyKernel3 zip
+        run: |
+          set -euxo pipefail
+          ak3="$RUNNER_TEMP/ak3"
+          git init -q "$ak3"
+          git -C "$ak3" fetch -q --depth=1 https://github.com/osm0sis/AnyKernel3 \
+            41f04bdb4ee30a44e429c2c1131d5e8bb32b15f1
+          git -C "$ak3" checkout -q FETCH_HEAD
+          rm -rf "$ak3/.git" "$ak3/.github" "$ak3/README.md" \
+            "$ak3/modules" "$ak3/patch" "$ak3/ramdisk"
+
+          cp ci/anykernel/anykernel.sh "$ak3/anykernel.sh"
+          test -s out/arch/arm64/boot/Image.gz-dtb
+          cp out/arch/arm64/boot/Image.gz-dtb "$ak3/"
+
+      # GitHub zips the folder itself, so the downloaded artifact is the
+      # flashable zip (no zip inside a zip).
+      - name: Upload flashable AnyKernel3 zip
         uses: actions/upload-artifact@v4
         with:
-          name: crimson-ruby-kernel-${{ github.sha }}
+          name: Crimson-Ruby-AnyKernel3-${{ github.sha }}
           include-hidden-files: true
-          if-no-files-found: warn
-          path: |
-            out/arch/arm64/boot/Image
-            out/arch/arm64/boot/Image.gz
-            out/arch/arm64/boot/Image.gz-dtb
-            out/.config
-            out/kernelrelease.txt
-            build.log
+          if-no-files-found: error
+          path: ${{ runner.temp }}/ak3/
