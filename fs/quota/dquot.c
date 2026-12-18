@@ -269,6 +269,11 @@ static int __dquot_initialize(struct inode *inode, int type);
 
 static void quota_release_workfn(struct work_struct *work);
 static DECLARE_DELAYED_WORK(quota_release_work, quota_release_workfn);
+/*
+ * Writeback (WQ_MEM_RECLAIM) flushes quota_release_work, so the work must run
+ * on a workqueue that also has a rescuer, or check_flush_dependency() warns.
+ */
+static struct workqueue_struct *quota_release_wq;
 
 static inline unsigned int
 hashfn(const struct super_block *sb, struct kqid qid)
@@ -906,7 +911,8 @@ void dqput(struct dquot *dquot)
 	put_releasing_dquots(dquot);
 	atomic_dec(&dquot->dq_count);
 	spin_unlock(&dq_list_lock);
-	queue_delayed_work(system_unbound_wq, &quota_release_work, 1);
+	queue_delayed_work(quota_release_wq ? quota_release_wq : system_unbound_wq,
+			   &quota_release_work, 1);
 }
 EXPORT_SYMBOL(dqput);
 
@@ -3078,6 +3084,11 @@ static int __init dquot_init(void)
 	printk(KERN_NOTICE "VFS: Disk quotas %s\n", __DQUOT_VERSION__);
 
 	register_sysctl_table(sys_table);
+
+	quota_release_wq = alloc_workqueue("quota_release",
+					   WQ_UNBOUND | WQ_MEM_RECLAIM, 0);
+	if (!quota_release_wq)
+		pr_warn("quota: cannot allocate release workqueue\n");
 
 	dquot_cachep = kmem_cache_create("dquot",
 			sizeof(struct dquot), sizeof(unsigned long) * 4,
