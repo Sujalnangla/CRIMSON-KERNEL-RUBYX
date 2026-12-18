@@ -93,7 +93,7 @@ static int range_bpg_ofs[15] = {2, 0, 0, -2, -4, -6, -8, -8, -8, -10, -10, -12, 
 #define FPS_INIT_INDEX 5
 #define GIR_INIT_INDEX1 25
 #define GIR_CRC_INDEX 29
-#define AOD_TO_NORMAL_FPS_INDEX 3
+#define AOD_TO_NORMAL_FPS_INDEX 5
 
 #define pr_fmt(fmt)	"panel_42_0d_0a:" fmt
 
@@ -843,6 +843,9 @@ static int panel_doze_enable_start(struct drm_panel *panel,
 static struct LCM_setting_table lcm_aod_to_normal[] = {
 	{REGFLAG_CMD, 1, {0x38} },
 	{REGFLAG_DELAY, 20, {} },
+	/* restore the full 1080*2400 window; AOD entry set 1080*1800 */
+	{REGFLAG_CMD, 3, {0xF0,0xAA,0x00} },
+	{REGFLAG_CMD, 9, {0xCC,0x00,0x00,0x04,0x37, 0x00,0x00,0x09,0x5F} },
 	/* demura RAM NO access: video mode */
 	{REGFLAG_CMD, 2, {0x6F,0x01} },
 	/* normal fps setting */
