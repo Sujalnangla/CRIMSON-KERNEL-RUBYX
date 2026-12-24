@@ -102,6 +102,14 @@ config LOCALVERSION
 	  object and source tree, in that order.  Your total string can
 	  be a maximum of 64 characters.
 
+config CRIMSON_BPF_RELEASE_SPOOF
+	bool "Report kernel 6.6.127 to Android's BPF loader"
+	default n
+	help
+	  Android 16 and earlier accept the real 4.19 release. Spoofing 6.6
+	  makes the loader load programs this kernel cannot run (bpfloader
+	  fails and the device reboots). Enable only for ROMs that reject 4.19.
+
 config LOCALVERSION_AUTO
 	bool "Automatically append version information to the version string"
 	default y

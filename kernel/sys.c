@@ -1268,7 +1268,7 @@ SYSCALL_DEFINE1(newuname, struct new_utsname __user *, name)
 	 * for normal processes, but report the compatibility target expected
 	 * by the loader to its privileged helper processes.
 	 */
-	if (current_uid().val == 0 &&
+	if (IS_ENABLED(CONFIG_CRIMSON_BPF_RELEASE_SPOOF) && current_uid().val == 0 &&
 	    (!strncmp(current->comm, "bpfloader", 9) ||
 	     !strncmp(current->comm, "netbpfload", 10) ||
 	     !strncmp(current->comm, "netd", 4))) {
