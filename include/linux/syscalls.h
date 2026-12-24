@@ -1322,6 +1322,4 @@ static inline unsigned int ksys_personality(unsigned int personality)
 	return old;
 }
 
-asmlinkage long sys_process_mrelease(int pidfd, unsigned int flags);
-
 #endif
