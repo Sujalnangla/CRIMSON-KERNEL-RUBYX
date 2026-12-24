@@ -8,6 +8,7 @@ on:
       - test/disable-ksu-selinux-audit-kprobe
       - hyperos-port
       - test/hos-bpf-diag
+      - test/hos-bpf-5.10
   workflow_dispatch:
 
 permissions:
