@@ -1655,7 +1655,8 @@ int mi_dsi_panel_set_disp_param(struct mtk_dsi *dsi, struct disp_feature_ctl *ct
 		mtkfb_set_backlight_level(ctl->feature_val);
 		break;
 	default:
-		DISP_ERROR("invalid feature id\n");
+		DISP_ERROR("invalid feature id %u (value %d)\n",
+			(unsigned int)ctl->feature_id, ctl->feature_val);
 		break;
 	}
 
