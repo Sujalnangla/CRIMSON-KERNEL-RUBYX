@@ -1502,6 +1502,13 @@ int mi_dsi_panel_set_disp_param(struct mtk_dsi *dsi, struct disp_feature_ctl *ct
 		mi_cfg->feature_val[DISP_FEATURE_DC] = ctl->feature_val;
 		mi_disp_feature_event_notify_by_type(mi_get_disp_id("primary"), MI_DISP_EVENT_DC, sizeof(ctl->feature_val), ctl->feature_val);
 		break;
+	case 32:
+		/*
+		 * Ruby vendor displayfeature.default.so
+		 * (DisplayEffect::setDisplayEffectCustom) sends feature id 32
+		 * with value 0 (CRC_OFF) or 4 (CRC_P3_FLAT) for CRC gamut.
+		 */
+		fallthrough;
 	case DISP_FEATURE_GAMUT:
 		if (mi_cfg->crc_state == ctl->feature_val) {
 			DISP_DEBUG("CRC state is the same(%d), return\n", mi_cfg->crc_state );
@@ -1653,6 +1660,13 @@ int mi_dsi_panel_set_disp_param(struct mtk_dsi *dsi, struct disp_feature_ctl *ct
 		DISP_DEBUG("hbm brightness:%d\n", ctl->feature_val);
 		mi_cfg->feature_val[DISP_FEATURE_HBM_BACKLIGHT] = ctl->feature_val;
 		mtkfb_set_backlight_level(ctl->feature_val);
+		break;
+	case 35: /* HyperOS DFMessageThread::notifyKernelFullscreenAOD */
+	case 37: /* HyperOS DFMessageThread::setRepaintStateToKernel */
+	case 39: /* HyperOS DFMessageThread::notifyKernelLayerHasAod */
+	case 40: /* HyperOS DFMessageThread::notifyKernelEarlyScreenStatus */
+		DISP_DEBUG("ignore HyperOS feature id %u (value %d)\n",
+			(unsigned int)ctl->feature_id, ctl->feature_val);
 		break;
 	default:
 		DISP_ERROR("invalid feature id %u (value %d)\n",
