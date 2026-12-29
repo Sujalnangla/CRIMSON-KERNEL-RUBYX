@@ -44,6 +44,7 @@
 #include <linux/posix-timers.h>
 #include <linux/livepatch.h>
 #include <linux/cgroup.h>
+#include <linux/millet.h>
 
 #define CREATE_TRACE_POINTS
 #include <trace/events/signal.h>
@@ -1201,6 +1202,14 @@ out_set:
 		}
 	}
 
+	if (unlikely(millet_is_type_active(MILLET_SIG_TYPE) && sig > 0)) {
+		uid_t t_uid;
+		rcu_read_lock();
+		t_uid = from_kuid_munged(&init_user_ns, __task_cred(t)->uid);
+		rcu_read_unlock();
+		if (cgroup_task_frozen(t) || millet_is_uid_monitored(t_uid))
+			millet_report_sig(t_uid, t->tgid, sig);
+	}
 	complete_signal(sig, t, type);
 ret:
 	trace_signal_generate(sig, info, t, type != PIDTYPE_PID, result);

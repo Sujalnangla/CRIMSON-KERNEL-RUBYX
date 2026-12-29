@@ -72,6 +72,7 @@
 #include <linux/security.h>
 #include <linux/spinlock.h>
 #include <linux/ratelimit.h>
+#include <linux/millet.h>
 
 #include <uapi/linux/android/binder.h>
 #include <uapi/linux/android/binderfs.h>
@@ -2931,6 +2932,12 @@ static int binder_proc_transaction(struct binder_transaction *t,
 	if (proc->is_frozen) {
 		proc->sync_recv |= !oneway;
 		proc->async_recv |= oneway;
+		if (unlikely(millet_is_type_active(MILLET_BINDER_TYPE) && proc->cred))
+			millet_report_binder(
+				from_kuid_munged(&init_user_ns, proc->cred->uid),
+				from_kuid_munged(&init_user_ns, current_uid()),
+				current->tgid, current->pid,
+				proc->pid, oneway, t->code);
 	}
 
 	if ((proc->is_frozen && !oneway) || proc->is_dead ||

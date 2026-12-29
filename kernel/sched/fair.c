@@ -21,6 +21,7 @@
  *  Copyright (C) 2007 Red Hat, Inc., Peter Zijlstra
  */
 #include "sched.h"
+#include "bore.h"
 
 #include <trace/events/sched.h>
 
@@ -44,6 +45,15 @@ unsigned int normalized_sysctl_sched_latency		= 6000000ULL;
  * Enable/disable honoring sync flag in energy-aware wakeups.
  */
 unsigned int sysctl_sched_sync_hint_enable = 1;
+
+#ifdef CONFIG_SCHED_BORE
+unsigned int __read_mostly sched_bore = 1;
+unsigned int __read_mostly sched_burst_exclude_kthreads = 1;
+unsigned int __read_mostly sched_burst_smoothness_long = 1;
+unsigned int __read_mostly sched_burst_smoothness_short = 0;
+unsigned int __read_mostly sched_burst_penalty_offset = 24;
+unsigned int __read_mostly sched_burst_penalty_scale = 1280;
+#endif
 
 /*
  * Enable/disable using cstate knowledge in idle sibling selection
@@ -854,7 +864,8 @@ static void update_curr(struct cfs_rq *cfs_rq)
 	curr->sum_exec_runtime += delta_exec;
 	schedstat_add(cfs_rq->exec_clock, delta_exec);
 
-	curr->vruntime += calc_delta_fair(delta_exec, curr);
+	bore_update_curr(curr, delta_exec);
+	curr->vruntime += bore_scale_delta(calc_delta_fair(delta_exec, curr), curr);
 	update_min_vruntime(cfs_rq);
 
 	if (entity_is_task(curr)) {
@@ -5498,6 +5509,9 @@ static void dequeue_task_fair(struct rq *rq, struct task_struct *p, int flags)
 	 * current task is not more accounted for in the selection of the OPP.
 	 */
 	schedtune_dequeue_task(p, cpu_of(rq));
+
+	if (task_sleep)
+		bore_sleep_smooth(se);
 
 	for_each_sched_entity(se) {
 		cfs_rq = cfs_rq_of(se);
