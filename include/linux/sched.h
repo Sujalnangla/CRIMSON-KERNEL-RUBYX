@@ -499,9 +499,17 @@ struct sched_entity {
 	struct sched_avg		avg;
 #endif
 
-	ANDROID_KABI_RESERVE(1);
-	ANDROID_KABI_RESERVE(2);
-	ANDROID_KABI_RESERVE(3);
+	ANDROID_KABI_USE(1, u64 bore_burst_time);
+	ANDROID_KABI_USE(2, struct {
+		u8 bore_prev_burst_penalty;
+		u8 bore_curr_burst_penalty;
+		u8 bore_burst_penalty;
+		u8 bore_burst_score;
+		u8 bore_child_burst;
+		u8 bore_child_burst_cnt;
+		u16 bore_pad;
+	});
+	ANDROID_KABI_USE(3, u64 bore_child_burst_last_reset);
 	ANDROID_KABI_RESERVE(4);
 };
 

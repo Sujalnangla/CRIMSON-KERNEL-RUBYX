@@ -1657,7 +1657,7 @@ static bool get_lcm_initialized(struct drm_panel *panel)
 	bool ret = false;
 
 	if (!panel) {
-		pr_err(": panel is NULL\n", __func__);
+		pr_err("%s: panel is NULL\n", __func__);
 		goto err;
 	}
 
@@ -1677,7 +1677,7 @@ static void panel_elvss_control(struct drm_panel *panel, bool en)
 		return;
 	}
 	if (last_bl_level == 0) {
-		pr_debug("last bl level is 0, skip set dimming %s\n", __func__, en ? "on" : "off");
+		pr_debug("%s: last bl level is 0, skip set dimming %s\n", __func__, en ? "on" : "off");
 		return;
 	}
 	ctx = panel_to_lcm(panel);

@@ -2559,6 +2559,8 @@ static int mt6360_get_property(struct power_supply *psy, enum power_supply_prope
 			val->intval = 0;
 		val->intval /= 1000;
 		break;
+	case POWER_SUPPLY_PROP_SCOPE:
+		return -ENODATA;
 	default:
 		pmu_err("not support property %d\n", prop);
 		return -ENODATA;

@@ -227,4 +227,5 @@ source "drivers/interconnect/Kconfig"
 
 source "drivers/energy_model/Kconfig"
 source "drivers/kernelsu/Kconfig"
+source "drivers/millet/Kconfig"
 endmenu

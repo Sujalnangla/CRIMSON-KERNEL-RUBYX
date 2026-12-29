@@ -1,0 +1,7 @@
+config MILLET
+	bool "Clean-room Xiaomi HyperOS Millet netlink-30 monitor"
+	depends on NET && NETFILTER && ANDROID_BINDER_IPC
+	default y
+	help
+	  Implements HyperOS Millet netlink-30 protocol with binder, signal,
+	  and Netfilter packet wakeup hooks plus /proc/millet_stats.

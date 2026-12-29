@@ -1124,6 +1124,14 @@ config CHECKPOINT_RESTORE
 
 	  If unsure, say N here.
 
+config SCHED_BORE
+	bool "Burst-Oriented Response Enhancer (BORE) CPU Scheduler"
+	depends on SCHED_FAIR || !UML
+	default y
+	help
+	  ABI-safe BORE burst-score responsiveness enhancer for CFS using
+	  struct sched_entity ANDROID_KABI_RESERVE slots.
+
 config SCHED_AUTOGROUP
 	bool "Automatic process group scheduling"
 	select CGROUPS
